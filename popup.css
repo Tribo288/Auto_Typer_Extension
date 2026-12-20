@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  font-family: "Courier New", Courier, monospace, sans-serif;
+  background-color: #FFFDF7;
+  background-image: radial-gradient(#111 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 14px;
+  color: #111111;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 3px solid #111111;
+  box-shadow: 6px 6px 0px #111111;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFDE59;
+  border-bottom: 3px solid #111111;
+  padding: 12px 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #111111;
+  background: #FFDE59;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+h1 span {
+  background: #FF6B6B;
+  color: #111111;
+  padding: 0 4px;
+  border: 2px solid #111111;
+  margin-left: 3px;
+  font-size: 15px;
+}
+
+.subtitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-top: 3px;
+}
+
+.badge {
+  background: #4ECDC4;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0px #111111;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.field code {
+  background: #FF6B6B;
+  padding: 0 4px;
+  border: 1.5px solid #111111;
+  font-weight: 900;
+}
+
+textarea,
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111111;
+  background: #FFFDF7;
+  border: 3px solid #111111;
+  padding: 8px 10px;
+  outline: none;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+textarea:focus,
+input[type="text"]:focus,
+input[type="number"]:focus {
+  background: #FFF3B0;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #111111;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.speed-hint {
+  margin-top: -5px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #4B5563;
+}
+
+.checkbox-row {
+  margin-top: 2px;
+}
+
+.neo-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+}
+
+.neo-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #FF6B6B;
+  border: 2px solid #111111;
+  cursor: pointer;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0px #111111;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #111111;
+}
+
+.btn-primary {
+  background: #4ECDC4;
+  color: #111111;
+}
+
+.btn-primary:hover {
+  background: #38B2AC;
+}
+
+.btn-secondary {
+  background: #FF6B6B;
+  color: #111111;
+}
+
+.btn-secondary:hover {
+  background: #F55252;
+}
+
+.btn-guide {
+  width: 100%;
+  background: #FFDE59;
+  color: #111111;
+}
+
+.btn-guide:hover {
+  background: #FACC15;
+}
+
+.guide {
+  background: #FFF3B0;
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0px #111111;
+  padding: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.guide[hidden] {
+  display: none;
+}
+
+.prompt-text {
+  margin: 8px 0 10px;
+  background: #FFFFFF;
+  border: 2px solid #111111;
+  padding: 8px;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.btn-copy {
+  width: 100%;
+  background: #4ECDC4;
+  color: #111111;
+}
+
+.btn-copy:hover {
+  background: #38B2AC;
+}
+
+.status {
+  background: #E2E8F0;
+  border: 2px solid #111111;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.status.ok {
+  background: #A7F3D0;
+}
+
+.status.err {
+  background: #FECACA;
+}
