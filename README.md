@@ -11,9 +11,10 @@
 Tiện ích Chrome tự động nhập từng ký tự vào textbox hiện tại.
 
 ## Cách dùng
-
-1. Mở popup và nhập nội dung.
-2. Dùng `###` để ngăn cách các nội dung cho từng ô textbox.
+1. Copy hoặc chụp màn hình câu hỏi cho AI
+2. Mở extension và copy prompt, dán bổ sung vào cho AI
+3. copy toàn bộ kết quả
+1. Mở popup và paste
 3. Click vào ô textbox đầu tiên trên trang rồi bấm **Bắt đầu nhập**.
 
 ## Tùy chỉnh tốc độ
