@@ -1,6 +1,7 @@
 const inputText = document.getElementById("inputText");
-const delayInput = document.getElementById("delay");
-const simulateTypingInput = document.getElementById("simulateTyping");
+const speedProfileInput = document.getElementById("speedProfile");
+const randomnessInput = document.getElementById("randomness");
+const pausePresetInput = document.getElementById("pausePreset");
 const startBtn = document.getElementById("startBtn");
 const clearBtn = document.getElementById("clearBtn");
 const guideBtn = document.getElementById("guideBtn");
@@ -8,7 +9,9 @@ const guideEl = document.getElementById("guide");
 const promptText = document.getElementById("promptText");
 const copyPromptBtn = document.getElementById("copyPromptBtn");
 const statusEl = document.getElementById("status");
+const completionSound = document.getElementById("completionSound");
 const delimiter = "###";
+const soundFile = "universfield-positive-notification-351299 (1).mp3";
 
 function setStatus(msg, type = "") {
   statusEl.textContent = msg;
@@ -17,26 +20,28 @@ function setStatus(msg, type = "") {
 
 // Khôi phục dữ liệu đã lưu
 chrome.storage.local.get(
-  ["inputText", "delay", "simulateTyping"],
+  ["inputText", "speedProfile", "randomness", "pausePreset"],
   (data) => {
     if (typeof data.inputText === "string") inputText.value = data.inputText;
-    if (typeof data.delay === "number") delayInput.value = data.delay;
-    if (typeof data.simulateTyping === "boolean")
-      simulateTypingInput.checked = data.simulateTyping;
+    if (data.speedProfile) speedProfileInput.value = data.speedProfile;
+    if (data.randomness) randomnessInput.value = data.randomness;
+    if (data.pausePreset) pausePresetInput.value = data.pausePreset;
   }
 );
 
 function saveState() {
   chrome.storage.local.set({
     inputText: inputText.value,
-    delay: Math.max(0, Number(delayInput.value) || 0),
-    simulateTyping: simulateTypingInput.checked,
+    speedProfile: speedProfileInput.value,
+    randomness: randomnessInput.value,
+    pausePreset: pausePresetInput.value,
   });
 }
 
 inputText.addEventListener("input", saveState);
-delayInput.addEventListener("input", saveState);
-simulateTypingInput.addEventListener("change", saveState);
+speedProfileInput.addEventListener("change", saveState);
+randomnessInput.addEventListener("change", saveState);
+pausePresetInput.addEventListener("change", saveState);
 
 clearBtn.addEventListener("click", () => {
   inputText.value = "";
@@ -76,8 +81,11 @@ copyPromptBtn.addEventListener("click", async () => {
 
 startBtn.addEventListener("click", async () => {
   const rawText = inputText.value;
-  const delay = Math.max(0, Number(delayInput.value) || 0);
-  const simulateTyping = simulateTypingInput.checked;
+  const typingConfig = {
+    speedProfile: speedProfileInput.value,
+    randomness: randomnessInput.value,
+    pausePreset: pausePresetInput.value,
+  };
 
   if (!rawText) {
     setStatus("Vui lòng nhập nội dung trước!", "err");
@@ -98,11 +106,12 @@ startBtn.addEventListener("click", async () => {
     const results = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: autoTypeIntoPage,
-      args: [rawText, delimiter, delay, simulateTyping],
+      args: [rawText, delimiter, typingConfig],
     });
     const res = results?.[0]?.result;
     if (res?.ok) {
       setStatus(res.message, "ok");
+      await playCompletionSound();
     } else {
       setStatus(res?.message || "Không thể nhập vào trang này.", "err");
     }
@@ -111,9 +120,59 @@ startBtn.addEventListener("click", async () => {
   }
 });
 
+async function playCompletionSound() {
+  completionSound.src = chrome.runtime.getURL(soundFile);
+  completionSound.currentTime = 0;
+
+  try {
+    await completionSound.play();
+  } catch (err) {
+    setStatus("Đã nhập xong nhưng không thể phát âm thông báo.", "err");
+  }
+}
+
 // Hàm chạy trực tiếp trong ngữ cảnh trang web hiện tại
-async function autoTypeIntoPage(rawText, delimiter, delay, simulateTyping) {
+async function autoTypeIntoPage(rawText, delimiter, typingConfig) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+  const profiles = {
+    slow: [20, 35],
+    natural: [40, 55],
+    fast: [55, 75],
+    veryFast: [75, 100],
+  };
+  const jitterRanges = {
+    low: [0.9, 1.1],
+    medium: [0.75, 1.25],
+    high: [0.6, 1.4],
+  };
+  const pauseConfigs = {
+    none: [0, 0],
+    rare: [0.02, [80, 180]],
+    natural: [0.1, [100, 320]],
+    frequent: [0.2, [160, 420]],
+  };
+
+  function getCharacterDelay(char) {
+    const wpmRange = profiles[typingConfig.speedProfile] || profiles.natural;
+    const jitterRange = jitterRanges[typingConfig.randomness] || jitterRanges.medium;
+    const wpm = randomBetween(wpmRange[0], wpmRange[1]);
+    const charsPerSecond = (wpm * 5) / 60;
+    const jitter = randomBetween(jitterRange[0], jitterRange[1]);
+    let delay = (1000 / charsPerSecond) * jitter;
+
+    const pauseConfig = pauseConfigs[typingConfig.pausePreset] || pauseConfigs.natural;
+    if (Math.random() < pauseConfig[0]) {
+      delay += randomBetween(pauseConfig[1][0], pauseConfig[1][1]);
+    }
+
+    if (char === " " && Math.random() < 0.12) {
+      delay += randomBetween(60, 140);
+    }
+
+    return Math.round(delay);
+  }
 
   function getFocusableInputs() {
     const selector = [
@@ -169,18 +228,6 @@ async function autoTypeIntoPage(rawText, delimiter, delay, simulateTyping) {
     el.focus();
     const isEditable = el.isContentEditable;
 
-    if (!simulateTyping || delay === 0) {
-      if (isEditable) {
-        el.innerText = text;
-        el.dispatchEvent(new InputEvent("input", { bubbles: true, data: text }));
-      } else {
-        setNativeValue(el, text);
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-        el.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      return;
-    }
-
     if (isEditable) {
       el.innerText = "";
     } else {
@@ -196,7 +243,7 @@ async function autoTypeIntoPage(rawText, delimiter, delay, simulateTyping) {
         setNativeValue(el, current);
       }
       dispatchInputEvents(el, ch);
-      await sleep(delay);
+      await sleep(getCharacterDelay(ch));
     }
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }

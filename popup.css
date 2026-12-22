@@ -99,7 +99,8 @@ h1 span {
 
 textarea,
 input[type="text"],
-input[type="number"] {
+input[type="number"],
+select {
   width: 100%;
   font-family: inherit;
   font-size: 13px;
@@ -115,7 +116,8 @@ input[type="number"] {
 
 textarea:focus,
 input[type="text"]:focus,
-input[type="number"]:focus {
+input[type="number"]:focus,
+select:focus {
   background: #FFF3B0;
   transform: translate(1px, 1px);
   box-shadow: 2px 2px 0px #111111;
@@ -132,34 +134,16 @@ textarea {
   gap: 10px;
 }
 
+select {
+  cursor: pointer;
+}
+
 .speed-hint {
   margin-top: -5px;
   font-size: 10px;
   font-weight: 800;
   line-height: 1.35;
   color: #4B5563;
-}
-
-.checkbox-row {
-  margin-top: 2px;
-}
-
-.neo-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  user-select: none;
-}
-
-.neo-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: #FF6B6B;
-  border: 2px solid #111111;
-  cursor: pointer;
 }
 
 .actions {
